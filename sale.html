@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Flat Sale Settlement</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#161a22;--muted:#677084;--line:#e3e6ec;--acc:#1f6feb;--pos:#1a7f37;--neg:#cf222e;--warn:#9a6700;--in:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--line:#30363d;--acc:#58a6ff;--pos:#3fb950;--neg:#f85149;--warn:#d29922;--in:#0d1117}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;padding:12px 12px 84px;overflow-x:hidden}
+.wrap{max-width:640px;margin:0 auto}
+.hdr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0 10px}
+h1{font-size:17px}
+h2{font-size:14px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.pill{font-size:11px;color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:2px 8px;border-radius:99px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:480px){.grid3{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+input,select{width:100%;min-height:38px;padding:7px 9px;font:inherit;color:var(--text);background:var(--in);border:1px solid var(--line);border-radius:7px}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.f{margin-bottom:8px}
+.cutoff{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:7px 9px;background:var(--bg);border-radius:7px;margin-bottom:8px;flex-wrap:wrap}
+.row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row span:first-child{color:var(--muted)}
+.row b{white-space:nowrap}
+.row.t{border-top:2px solid var(--line);font-size:15px}
+.row.t span:first-child{color:var(--text);font-weight:600}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.warn{color:var(--warn)}
+.dw{position:relative;display:flex;justify-content:space-between;align-items:center;min-height:38px;padding:7px 9px;background:var(--in);border:1px solid var(--line);border-radius:7px;cursor:pointer}
+.dw:focus-within{outline:2px solid var(--acc);outline-offset:-1px}
+.dw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0}
+details.row,details.ref{display:block}
+summary{display:flex;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary span::after{content:' ▸';font-size:11px}
+details[open] summary span::after{content:' ▾'}
+.ref{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px}
+.ref summary{color:var(--muted)}
+.d{margin:8px 0 2px;padding:6px 10px;background:var(--bg);border-radius:7px;font-size:13px}
+.d div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.d div span{color:var(--muted)}
+.d div.n{display:block;color:var(--muted);font-size:12px}
+.gmail-prev{margin-top:8px;overflow-x:auto;border-radius:7px}
+.u{display:grid;grid-template-columns:1fr 96px auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.u label{display:flex;align-items:center;gap:4px;margin:0;white-space:nowrap;cursor:pointer}
+.u input[type=checkbox]{width:17px;height:17px;min-height:0}
+.chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:8px;cursor:pointer}
+.chk input{width:16px;height:16px;min-height:0}
+button{font:inherit;font-weight:600;padding:8px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+button:active{transform:scale(.98)}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button.rm{padding:7px 9px;color:var(--neg)}
+.btns{display:grid;grid-template-columns:1.25fr 1.15fr .8fr .7fr;gap:6px}
+@media(max-width:480px){.btns{grid-template-columns:1fr 1fr}}
+.note{font-size:12px;color:var(--muted);margin-top:6px}
+#mathbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 10px;display:none;gap:6px;justify-content:center;z-index:50}
+#mathbar.on{display:flex}
+#mathbar button{flex:1;max-width:52px;padding:7px 0;font-size:15px;background:var(--bg)}
+#toast{position:fixed;left:50%;bottom:54px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;white-space:nowrap}
+#toast.on{opacity:1}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  .card{border-color:#ccc;break-inside:avoid}
+  .btns,#mathbar,#toast,.rm,.no-print{display:none!important}
+  details .d{display:block!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hdr">
+  <h1 id="title">Brigade Helio Tower — Flat H-0813</h1>
+  <span class="pill" id="regPill">Reg: 15 Feb 2027</span>
+</div>
+
+<div class="card">
+  <div class="grid f">
+    <div><label for="name">Flat</label><input id="name" value="Brigade Helio Tower — Flat H-0813"></div>
+    <div><label for="reg">Registration date (seller's last day)</label><div class="dw" onclick="pick('reg')"><span id="regD"></span><span class="no-print">📅</span><input id="reg" type="date" value="2027-02-15"></div></div>
+  </div>
+  <div class="cutoff" id="cutoff"></div>
+  <div class="grid3">
+    <div><label for="price">Sale price (₹)</label><input id="price" inputmode="decimal" data-math value="8500000"></div>
+    <div><label for="pct">Resale charge (%)</label><input id="pct" inputmode="decimal" data-math value="2"></div>
+    <div><label for="gst">GST on charge (%)</label><input id="gst" inputmode="decimal" data-math value="18"></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="tds">Show 1% TDS (Sec 194-IA) bank transfer split</label>
+</div>
+
+<div class="card">
+  <h2><span>Dues &amp; Pro-Rata Split</span><span class="pill">Inclusive up to Reg Date</span></h2>
+  <div class="grid3 f">
+    <div><label for="mAmt">Maintenance bill (₹)</label><input id="mAmt" inputmode="decimal" data-math value="12656"></div>
+    <div><label for="mS">Period start</label><div class="dw" onclick="pick('mS')"><span id="mSD"></span><span class="no-print">📅</span><input id="mS" type="date" value="2027-01-01"></div></div>
+    <div><label for="mE">Period end</label><div class="dw" onclick="pick('mE')"><span id="mED"></span><span class="no-print">📅</span><input id="mE" type="date" value="2027-03-31"></div></div>
+  </div>
+  <div class="grid f">
+    <div><label for="mPaid">Maintenance status</label>
+      <select id="mPaid"><option value="0">Seller already paid</option><option value="1">Seller pays full bill at closing</option></select></div>
+    <div><label for="tAmt" id="tLbl">Property tax paid, FY 2026–27 (₹)</label><input id="tAmt" inputmode="decimal" data-math value="5042"></div>
+  </div>
+  <label>Electricity, gas &amp; other bills</label>
+  <div id="utils"></div>
+  <button type="button" class="no-print" onclick="addU()">+ Add bill</button>
+  <p class="note">Tick “Unpaid” for bills cleared at closing. Maintenance and property tax split by days up to the registration date; the buyer refunds the remaining days.</p>
+
+  <details class="ref">
+    <summary><span>Cleared baseline &amp; tax receipts</span><b>Verified</b></summary>
+    <div class="d">
+      <div><span>Maintenance Q4 (Oct–Dec 2026)</span><b>₹12,656.00 (Cleared)</b></div>
+      <div><span>Electricity &amp; Piped Gas (Nov 2026)</span><b>Cleared</b></div>
+      <div><span>Property Tax FY 2026–27 (17 Apr 2026)</span><b>₹5,042.00 (Paid)</b></div>
+      <div><span>Property Tax FY 2025–26 (15 Apr 2025)</span><b>₹5,042.00 (Paid)</b></div>
+      <div><span>Property Tax FY 2024–25 (20 Oct 2024)</span><b>₹5,307.56 (Paid)</b></div>
+    </div>
+  </details>
+</div>
+
+<div class="card">
+  <h2><span>Settlement</span><span class="pill">Tap ▸ for math</span></h2>
+  <div id="out"></div>
+  <div class="btns no-print" style="margin-top:12px">
+    <button class="p" type="button" onclick="copyGmail()">Copy for Gmail</button>
+    <button type="button" onclick="copyWa()">Copy WhatsApp</button>
+    <button type="button" onclick="window.print()">Print / PDF</button>
+    <button type="button" onclick="resetAll()">Reset</button>
+  </div>
+  <details class="ref no-print">
+    <summary><span>Preview Gmail table</span><b>HTML Table</b></summary>
+    <div class="gmail-prev" id="gmailPrev"></div>
+  </details>
+</div>
+</div>
+
+<div id="mathbar" class="no-print">
+  <button type="button" onmousedown="insOp('+');return false">+</button>
+  <button type="button" onmousedown="insOp('-');return false">−</button>
+  <button type="button" onmousedown="insOp('*');return false">×</button>
+  <button type="button" onmousedown="insOp('/');return false">÷</button>
+  <button type="button" onmousedown="insOp('(');return false">(</button>
+  <button type="button" onmousedown="insOp(')');return false">)</button>
+  <button type="button" class="p" onmousedown="evalActive();return false">=</button>
+</div>
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const DAY = 864e5, M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const KEY = 'flat_sale_settlement_v2';
+const IDS = ['name','reg','price','pct','gst','tds','mAmt','mS','mE','mPaid','tAmt'];
+let utils = [
+  {d:'Electricity (BESCOM — final bill)',a:'',u:false},
+  {d:'Piped gas (final meter bill)',a:'',u:false}
+];
+let waSummary = '';
+let gmailHtml = '';
+let gmailPlain = '';
+let activeMath = null;
+const open = new Set();
+
+const r2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+const inr = (n, dec = 0) => (n < 0 ? '-' : '') + '₹' + Math.abs(n).toLocaleString('en-IN', {minimumFractionDigits: dec, maximumFractionDigits: dec});
+const num = v => {
+  const s = String(v || '').replace(/,/g, '').trim();
+  if (s && /^[\d+\-*/().\s]+$/.test(s)) {
+    try { const r = Function('"use strict";return(' + s + ')')(); if (isFinite(r)) return r; } catch (e) {}
+  }
+  return parseFloat(s) || 0;
+};
+const D = s => { const p = (s || '').split('-').map(Number); return p.length === 3 && !p.some(isNaN) ? Date.UTC(p[0], p[1] - 1, p[2]) : null; };
+const fmt = t => { const d = new Date(t); return String(d.getUTCDate()).padStart(2, '0') + ' ' + M[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
+const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function split(amt, s, e, reg) {
+  if (!s || !e || e < s || !reg || amt <= 0) return null;
+  const total = (e - s) / DAY + 1;
+  const sd = Math.min(total, Math.max(0, Math.floor((reg - s) / DAY) + 1));
+  const sell = r2(amt * sd / total);
+  const buy = r2(amt - sell);
+  return {total, sd, bd: total - sd, sell, buy, s, e};
+}
+
+function who(x, seller) {
+  const n = seller ? x.sd : x.bd;
+  if (!n) return (seller ? 'Seller' : 'Buyer') + ': 0 days';
+  const from = seller ? x.s : x.e - (n - 1) * DAY, to = seller ? x.s + (n - 1) * DAY : x.e;
+  return `${seller ? 'Seller' : 'Buyer'}: ${fmt(from)} – ${fmt(to)} (${n} days)`;
+}
+
+function pick(id) {
+  const e = $(id);
+  if (typeof e.showPicker === 'function') { try { e.showPicker(); return; } catch (x) {} }
+  e.focus();
+}
+
+function buildGmailPayload(data) {
+  const {title, reg, price, pct, gstp, charge, gst, both, net, m, mAmt, mClose, t, tAmt, fyLabel, unpaidBills, refund, closing, cash, showTds, tdsAmt} = data;
+
+  const font = 'font-family:Arial,Helvetica,sans-serif;';
+  const thStyle = `${font}text-align:left;padding:8px 10px;background-color:#f6f8fa;color:#0969da;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;border-top:1px solid #d0d7de;border-bottom:1px solid #d0d7de;`;
+  const tdL = `${font}text-align:left;padding:7px 10px;border-bottom:1px solid #eaeef2;color:#24292f;font-size:13px;vertical-align:top;`;
+  const tdSub = `${font}text-align:left;padding:5px 10px 6px 20px;border-bottom:1px solid #eaeef2;color:#57606a;font-size:12px;vertical-align:top;`;
+  const tdR = `${font}text-align:right;padding:7px 10px;border-bottom:1px solid #eaeef2;color:#1f2328;font-size:13px;font-weight:600;white-space:nowrap;vertical-align:top;`;
+  const tdRSub = `${font}text-align:right;padding:5px 10px 6px 10px;border-bottom:1px solid #eaeef2;color:#57606a;font-size:12px;white-space:nowrap;vertical-align:top;`;
+
+  const row = (l, r, color = '#1f2328', bg = '#ffffff', bold = false) =>
+    `<tr style="background-color:${bg};"><td style="${tdL}${bold ? 'font-weight:700;color:#1f2328;' : ''}">${l}</td><td style="${tdR}color:${color};">${r}</td></tr>`;
+  const subRow = (l, r) =>
+    `<tr style="background-color:#ffffff;"><td style="${tdSub}">${l}</td><td style="${tdRSub}">${r}</td></tr>`;
+
+  let bodyRows = '';
+
+  // Section 1: Sale & Resale Charges
+  bodyRows += `<tr><th colspan="2" style="${thStyle}">1. Sale Price &amp; Resale Service Charges</th></tr>`;
+  bodyRows += row('Cost of the apartment (Sale price)', inr(price, 2));
+  bodyRows += row(`Resale service charges (${pct}%)`, `- ${inr(charge, 2)}`, '#cf222e');
+  bodyRows += row(`GST on service charges (${gstp}%)`, `- ${inr(gst, 2)}`, '#cf222e');
+  bodyRows += row('Total Brigade resale charges', `- ${inr(both, 2)}`, '#cf222e');
+  bodyRows += row('Net sale proceeds (before dues adjustment)', inr(net, 2), '#1f2328', '#f6f8fa', true);
+
+  // Section 2: Pro-Rata Dues & Adjustments
+  bodyRows += `<tr><th colspan="2" style="${thStyle}">2. Dues &amp; Pro-Rata Split (Cut-Off: ${fmt(reg)})</th></tr>`;
+  if (m) {
+    bodyRows += row(`Maintenance (${fmt(m.s)} – ${fmt(m.e)}, ${m.total} days) — Buyer refund`, `+ ${inr(m.buy, 2)}`, '#1a7f37');
+    bodyRows += subRow(`${who(m, 1)} | ${mClose ? 'Seller pays full bill at closing' : 'Seller already paid'}`, inr(m.sell, 2));
+    bodyRows += subRow(`${who(m, 0)} (Refundable by buyer)`, inr(m.buy, 2));
+  }
+  if (t) {
+    bodyRows += row(`Property Tax ${fyLabel} (01 Apr – 31 Mar, ${t.total} days) — Buyer refund`, `+ ${inr(t.buy, 2)}`, '#1a7f37');
+    bodyRows += subRow(`${who(t, 1)} (Paid ₹${tAmt.toLocaleString('en-IN', {minimumFractionDigits: 2})})`, inr(t.sell, 2));
+    bodyRows += subRow(`${who(t, 0)} (Refundable by buyer)`, inr(t.buy, 2));
+  }
+  if (mClose) {
+    bodyRows += row(`Maintenance full bill cleared by seller at closing`, `- ${inr(mClose, 2)}`, '#cf222e');
+  }
+  unpaidBills.forEach(b => {
+    bodyRows += row(`Closing bill cleared by seller: ${esc(b.name)}`, `- ${inr(b.val, 2)}`, '#cf222e');
+  });
+  if (!m && !t && !mClose && !unpaidBills.length) {
+    bodyRows += subRow('No pending dues or pro-rata adjustments', '₹0.00');
+  }
+
+  // Section 3: Final Settlement
+  bodyRows += `<tr><th colspan="2" style="${thStyle}">3. Final Settlement Summary</th></tr>`;
+  bodyRows += row('Total pro-rata refunds due from buyer to seller', `+ ${inr(refund, 2)}`, '#1a7f37');
+  bodyRows += row('Total unpaid bills cleared by seller at closing', `- ${inr(closing, 2)}`, '#cf222e');
+  bodyRows += `<tr style="background-color:#dafbe1;"><td style="${tdL}font-weight:700;font-size:14px;color:#116329;border-top:2px solid #1a7f37;border-bottom:2px solid #1a7f37;">Net Cash In-Hand to Seller</td><td style="${tdR}font-size:14px;font-weight:700;color:#116329;border-top:2px solid #1a7f37;border-bottom:2px solid #1a7f37;">${inr(cash, 2)}</td></tr>`;
+  if (showTds) {
+    bodyRows += row(`Direct bank transfer after 1% TDS (Sec 194-IA, ${inr(tdsAmt)} Form 16B credit)`, inr(r2(cash - tdsAmt), 2), '#9a6700');
+  }
+  bodyRows += row('Total amount buyer pays seller (Sale price + pro-rata refunds)', inr(r2(price + refund), 2), '#1f2328', '#f6f8fa', true);
+
+  // Section 4: Cleared Records
+  bodyRows += `<tr><th colspan="2" style="${thStyle}">4. Cleared Baseline &amp; Tax Receipts</th></tr>`;
+  bodyRows += subRow('Maintenance Q4 (Oct–Dec 2026)', '₹12,656.00 (Cleared)');
+  bodyRows += subRow('Electricity (BESCOM) &amp; Piped Gas (Nov 2026)', 'Cleared');
+  bodyRows += subRow('Property Tax FY 2026–27 (Paid on 17 Apr 2026)', '₹5,042.00 (Paid)');
+  bodyRows += subRow('Property Tax FY 2025–26 (Paid on 15 Apr 2025)', '₹5,042.00 (Paid)');
+  bodyRows += subRow('Property Tax FY 2024–25 (Paid on 20 Oct 2024)', '₹5,307.56 (Paid)');
+
+  gmailHtml = `
+    <div style="${font}color:#1f2328;max-width:640px;margin:0;padding:0;">
+      <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;max-width:640px;border:1px solid #d0d7de;background-color:#ffffff;">
+        <tr style="background-color:#161b22;">
+          <td colspan="2" style="${font}padding:12px 12px;color:#ffffff;">
+            <div style="font-size:15px;font-weight:700;margin:0 0 3px 0;">${esc(title)} — Sale &amp; Dues Settlement</div>
+            <div style="font-size:12px;color:#c9d1d9;">Registration Date (Seller's Last Day): <strong style="color:#ffffff;">${fmt(reg)}</strong> &nbsp;|&nbsp; Buyer Ownership From: <strong style="color:#7ee787;">${fmt(reg + DAY)}</strong></div>
+          </td>
+        </tr>
+        ${bodyRows}
+      </table>
+    </div>
+  `.trim();
+
+  // Clean plain-text fallback (no raw markdown asterisks)
+  const plain = [
+    `${title} — Sale & Dues Settlement`,
+    `Registration Date (Seller's Last Day): ${fmt(reg)} | Buyer Ownership From: ${fmt(reg + DAY)}`,
+    ``,
+    `1. SALE PRICE & RESALE CHARGES`,
+    `Sale price: ${inr(price, 2)}`,
+    `Resale service charges (${pct}%): - ${inr(charge, 2)}`,
+    `GST on service charges (${gstp}%): - ${inr(gst, 2)}`,
+    `Total Brigade resale charges: - ${inr(both, 2)}`,
+    `Net sale proceeds: ${inr(net, 2)}`,
+    ``,
+    `2. DUES & PRO-RATA SPLIT`,
+    m ? `Maintenance (${fmt(m.s)} – ${fmt(m.e)}): Seller ${m.sd}d (${inr(m.sell, 2)}) | Buyer ${m.bd}d refund: + ${inr(m.buy, 2)}` : null,
+    t ? `Property Tax ${fyLabel}: Seller ${t.sd}d (${inr(t.sell, 2)}) | Buyer ${t.bd}d refund: + ${inr(t.buy, 2)}` : null,
+    mClose ? `Maintenance cleared at closing: - ${inr(mClose, 2)}` : null,
+    ...unpaidBills.map(b => `Closing bill (${b.name}): - ${inr(b.val, 2)}`),
+    ``,
+    `3. FINAL SETTLEMENT SUMMARY`,
+    `Buyer refunds to seller: + ${inr(refund, 2)}`,
+    `Bills seller clears at closing: - ${inr(closing, 2)}`,
+    `Net Cash In-Hand to Seller: ${inr(cash, 2)}`,
+    showTds ? `Direct bank transfer after 1% TDS (${inr(tdsAmt)} Form 16B credit): ${inr(r2(cash - tdsAmt), 2)}` : null,
+    `Total buyer pays seller (price + refunds): ${inr(r2(price + refund), 2)}`,
+    ``,
+    `4. CLEARED BASELINE & TAX RECEIPTS`,
+    `Maintenance Q4 (Oct–Dec 2026): ₹12,656.00 (Cleared)`,
+    `Electricity & Piped Gas (Nov 2026): Cleared`,
+    `Property Tax FY 2026–27 (17 Apr 2026): ₹5,042.00 | FY 2025–26 (15 Apr 2025): ₹5,042.00 | FY 2024–25 (20 Oct 2024): ₹5,307.56`
+  ].filter(line => line !== null).join('\n');
+
+  gmailPlain = plain;
+  $('gmailPrev').innerHTML = gmailHtml;
+}
+
+function calc() {
+  ['reg', 'mS', 'mE'].forEach(i => { const t = D($(i).value); $(i + 'D').textContent = t ? fmt(t) : 'Select date'; });
+  const reg = D($('reg').value);
+  const title = $('name').value.trim() || 'Flat Sale Settlement';
+  $('title').textContent = title;
+  $('regPill').textContent = reg ? 'Reg: ' + fmt(reg) : 'Pick date';
+
+  if (!reg) {
+    $('cutoff').innerHTML = '<span>Select registration date to compute splits.</span>';
+    $('out').innerHTML = '<p class="note">Pick a registration date.</p>';
+    $('gmailPrev').innerHTML = '';
+    return;
+  }
+
+  $('cutoff').innerHTML = `<span>Seller up to: <strong class="warn">${fmt(reg)}</strong></span><span>Buyer from: <strong class="pos">${fmt(reg + DAY)}</strong></span>`;
+
+  const price = r2(num($('price').value));
+  const pct = num($('pct').value), gstp = num($('gst').value);
+  const charge = r2(price * pct / 100);
+  const gst = r2(charge * gstp / 100);
+  const both = r2(charge + gst);
+  const net = r2(price - both);
+
+  const mAmt = r2(num($('mAmt').value));
+  const m = split(mAmt, D($('mS').value), D($('mE').value), reg);
+  const mClose = $('mPaid').value === '1' ? mAmt : 0;
+
+  const rd = new Date(reg), fy = rd.getUTCMonth() < 3 ? rd.getUTCFullYear() - 1 : rd.getUTCFullYear();
+  const fyLabel = `FY ${fy}–${String(fy + 1).slice(2)}`;
+  $('tLbl').textContent = `Property tax paid, ${fyLabel} (₹)`;
+  const tAmt = r2(num($('tAmt').value));
+  const t = split(tAmt, Date.UTC(fy, 3, 1), Date.UTC(fy + 1, 2, 31), reg);
+
+  const unpaidBills = [];
+  utils.forEach(u => {
+    const v = r2(num(u.a));
+    if (u.u && v > 0) unpaidBills.push({name: u.d || 'Bill', val: v});
+  });
+  const uClose = r2(unpaidBills.reduce((s, b) => s + b.val, 0));
+  const closing = r2(mClose + uClose);
+  const refund = r2((m ? m.buy : 0) + (t ? t.buy : 0));
+  const cash = r2(net - closing + refund);
+  const showTds = $('tds').checked;
+  const tdsAmt = price >= 5000000 ? r2(price * 0.01) : 0;
+
+  const R = (k, label, val, cls, lvl, det) => ({k, label, val, cls, lvl, det: det || []});
+  const rows = [R('price', 'Sale price', inr(price))];
+  rows.push(R('chg', 'Resale charges + GST', '- ' + inr(both), 'neg', 0, [
+    [`Resale charge (${pct}% of ${inr(price)})`, inr(charge, 2)],
+    [`GST (${gstp}% of resale charge)`, inr(gst, 2)],
+    ['Total', inr(both, 2)]]));
+  rows.push(R('net', 'Net sale proceeds', inr(net), '', 1, [
+    ['Sale price', inr(price, 2)], ['Less resale charges + GST', '- ' + inr(both, 2)], ['Net proceeds', inr(net, 2)]]));
+
+  if (m) rows.push(R('maint', 'Maintenance refund', inr(m.buy, 2), 'pos', 0, [
+    ['Bill', inr(mAmt, 2)], ['Billing period', `${fmt(m.s)} – ${fmt(m.e)} (${m.total} days)`],
+    [who(m, 1), inr(m.sell, 2)],
+    [who(m, 0), inr(m.buy, 2)],
+    ['Status', mClose ? 'Seller pays full bill at closing' : 'Seller already paid'],
+    ['Buyer refunds seller', inr(m.buy, 2)]]));
+
+  if (t) rows.push(R('tax', `Property tax refund (${fyLabel})`, inr(t.buy, 2), 'pos', 0, [
+    ['Tax paid by seller', inr(tAmt, 2)], [`Billing period (${fyLabel})`, `${fmt(t.s)} – ${fmt(t.e)} (${t.total} days)`],
+    [who(t, 1), inr(t.sell, 2)],
+    [who(t, 0), inr(t.buy, 2)],
+    ['Buyer refunds seller', inr(t.buy, 2)]]));
+
+  const rdet = [];
+  if (m) rdet.push(['Maintenance', inr(m.buy, 2)]);
+  if (t) rdet.push([`Property tax (${fyLabel})`, inr(t.buy, 2)]);
+  if (rdet.length) rdet.push(['Total refund', inr(refund, 2)]); else rdet.push(['No refunds due']);
+  rows.push(R('ref', 'Buyer refunds to seller', '+ ' + inr(refund, 2), 'pos', 1, rdet));
+
+  const cdet = [];
+  if (mClose) cdet.push(['Maintenance (full bill)', inr(mClose, 2)]);
+  unpaidBills.forEach(b => cdet.push([b.name, inr(b.val, 2)]));
+  if (cdet.length) cdet.push(['Total cleared at closing', inr(closing, 2)]); else cdet.push(['Nothing unpaid at closing']);
+  rows.push(R('clr', 'Bills seller clears at closing', '- ' + inr(closing, 2), 'neg', 1, cdet));
+
+  rows.push(R('cash', 'Net cash to seller', inr(cash, 2), 'pos', 2, [
+    ['Net sale proceeds', inr(net, 2)], ['Less bills cleared at closing', '- ' + inr(closing, 2)],
+    ['Add buyer refunds', '+ ' + inr(refund, 2)], ['Net cash', inr(cash, 2)]]));
+
+  if (showTds) {
+    rows.push(R('tds', 'Direct bank transfer (after 1% TDS credit)', inr(r2(cash - tdsAmt), 2), 'warn', 0, [
+      ['Net cash to seller', inr(cash, 2)],
+      ['Less 1% TDS (Sec 194-IA, Form 26QB/16B credit)', '- ' + inr(tdsAmt, 2)],
+      ['Bank account credit', inr(r2(cash - tdsAmt), 2)]]));
+  }
+
+  rows.push(R('tot', 'Total buyer pays seller (price + refunds)', inr(r2(price + refund), 2), '', 0, [
+    ['Sale price', inr(price, 2)], ['Add buyer refunds', '+ ' + inr(refund, 2)], ['Total', inr(r2(price + refund), 2)]]));
+
+  $('out').innerHTML = rows.map(r => {
+    const head = `<span>${r.label}</span><b class="${r.cls || ''}">${r.val}</b>`, c = 'row' + (r.lvl === 2 ? ' t' : '');
+    if (!r.det.length) return `<div class="${c}">${head}</div>`;
+    const d = r.det.map(x => x.length > 1 ? `<div><span>${x[0]}</span><b>${x[1]}</b></div>` : `<div class="n">${x[0]}</div>`).join('');
+    return `<details class="${c}" data-k="${r.k}"${open.has(r.k) ? ' open' : ''}><summary>${head}</summary><div class="d">${d}</div></details>`;
+  }).join('');
+
+  // WhatsApp Summary
+  const sumLines = [
+    `*${title} — Settlement*`,
+    `Registration Date (Seller's Last Day): *${fmt(reg)}*`,
+    `Buyer Ownership Starts: *${fmt(reg + DAY)}*`,
+    ``,
+    `*1. Sale & Resale Charges*`,
+    `• Sale price: ${inr(price)}`,
+    `• Resale charges (${pct}% + ${gstp}% GST): - ${inr(both, 2)}`,
+    `• Net sale proceeds: *${inr(net, 2)}*`,
+    ``,
+    `*2. Cleared Records & Pro-Rata Splits*`,
+    `• Maintenance Q4 2026 (Oct–Dec): Cleared (₹12,656.00)`,
+    `• Property Tax ${fyLabel}: Paid ₹${tAmt.toLocaleString('en-IN',{minimumFractionDigits:2})} (Prior FYs 2024–26 cleared)`,
+    `• Electricity & Piped Gas (Nov 2026): Cleared`
+  ];
+  if (m) sumLines.push(`• Maintenance (${fmt(m.s)} – ${fmt(m.e)}): Seller ${m.sd}d (${inr(m.sell, 2)}) | Buyer ${m.bd}d refund: *${inr(m.buy, 2)}*`);
+  if (t) sumLines.push(`• Property Tax ${fyLabel} (${fmt(t.s)} – ${fmt(t.e)}): Seller ${t.sd}d (${inr(t.sell, 2)}) | Buyer ${t.bd}d refund: *${inr(t.buy, 2)}*`);
+  unpaidBills.forEach(b => sumLines.push(`• Closing Bill — ${b.name}: - ${inr(b.val, 2)}`));
+  sumLines.push(
+    ``,
+    `*3. Final Totals*`,
+    `• Buyer refunds to seller: *+ ${inr(refund, 2)}*`,
+    `• Bills seller clears at closing: *- ${inr(closing, 2)}*`,
+    `• *Net cash to seller: ${inr(cash, 2)}*`
+  );
+  if (showTds) sumLines.push(`• Bank credit after 1% TDS (${inr(tdsAmt)} Form 16B credit): ${inr(r2(cash - tdsAmt), 2)}`);
+  sumLines.push(`• *Total buyer pays seller (price + refunds): ${inr(r2(price + refund), 2)}*`);
+  waSummary = sumLines.join('\n');
+
+  buildGmailPayload({title, reg, price, pct, gstp, charge, gst, both, net, m, mAmt, mClose, t, tAmt, fyLabel, unpaidBills, refund, closing, cash, showTds, tdsAmt});
+  save();
+}
+
+function renderU() {
+  $('utils').innerHTML = utils.map((u, i) => `
+    <div class="u">
+      <input placeholder="Bill description" value="${esc(u.d)}" oninput="utils[${i}].d=this.value;calc()">
+      <input placeholder="₹" inputmode="decimal" data-math value="${esc(u.a)}" oninput="utils[${i}].a=this.value;calc()" onblur="resolveInput(this,${i})">
+      <label><input type="checkbox" ${u.u ? 'checked' : ''} onchange="utils[${i}].u=this.checked;calc()">Unpaid</label>
+      <button type="button" class="rm no-print" onclick="utils.splice(${i},1);renderU();calc()" aria-label="Remove">✕</button>
+    </div>`).join('');
+}
+
+function addU() { utils.push({d: '', a: '', u: true}); renderU(); calc(); }
+
+function resolveInput(el, uIdx) {
+  if (!el.value.trim()) return;
+  const v = r2(num(el.value));
+  el.value = v;
+  if (typeof uIdx === 'number') utils[uIdx].a = String(v);
+  calc();
+}
+
+// Touch quick-math bar
+document.addEventListener('focusin', e => {
+  if (e.target && e.target.hasAttribute('data-math')) {
+    activeMath = e.target;
+    $('mathbar').classList.add('on');
+  }
+});
+document.addEventListener('focusout', e => {
+  if (e.target && e.target.hasAttribute('data-math')) {
+    resolveInput(e.target);
+    setTimeout(() => {
+      if (!document.activeElement || !document.activeElement.hasAttribute('data-math')) {
+        $('mathbar').classList.remove('on');
+        activeMath = null;
+      }
+    }, 120);
+  }
+});
+function insOp(op) {
+  if (!activeMath) return;
+  const s = activeMath.selectionStart ?? activeMath.value.length;
+  const e = activeMath.selectionEnd ?? activeMath.value.length;
+  activeMath.value = activeMath.value.slice(0, s) + op + activeMath.value.slice(e);
+  activeMath.setSelectionRange(s + op.length, s + op.length);
+  activeMath.dispatchEvent(new Event('input', {bubbles: true}));
+}
+function evalActive() {
+  if (!activeMath) return;
+  resolveInput(activeMath);
+}
+
+function save() {
+  try {
+    const f = Object.fromEntries(IDS.map(i => [i, $(i).type === 'checkbox' ? $(i).checked : $(i).value]));
+    localStorage.setItem(KEY, JSON.stringify({f, utils}));
+  } catch (e) {}
+}
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!s) return;
+    IDS.forEach(i => {
+      if (s.f && s.f[i] !== undefined) {
+        if ($(i).type === 'checkbox') $(i).checked = !!s.f[i];
+        else $(i).value = s.f[i];
+      }
+    });
+    if (Array.isArray(s.utils)) utils = s.utils;
+  } catch (e) {}
+}
+function resetAll() {
+  if (!confirm('Reset all values to defaults?')) return;
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  location.reload();
+}
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2200); }
+
+// Rich HTML table copy for Gmail (works on HTTPS and local file://)
+function copyGmail() {
+  if (!gmailHtml) { toast('Select a registration date first'); return; }
+  const done = () => toast('Copied table! Paste directly into Gmail');
+
+  function legacyRichCopy() {
+    const box = document.createElement('div');
+    box.setAttribute('contenteditable', 'true');
+    box.style.cssText = 'position:fixed;left:-9999px;top:0;background:#ffffff;color:#1f2328;';
+    box.innerHTML = gmailHtml;
+    document.body.appendChild(box);
+    const range = document.createRange();
+    range.selectNodeContents(box);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    sel.removeAllRanges();
+    box.remove();
+    if (ok) done(); else toast('Copy failed — use Preview Gmail table');
+  }
+
+  if (navigator.clipboard && window.ClipboardItem) {
+    try {
+      const item = new ClipboardItem({
+        'text/html': new Blob([gmailHtml], {type: 'text/html'}),
+        'text/plain': new Blob([gmailPlain], {type: 'text/plain'})
+      });
+      navigator.clipboard.write([item]).then(done, legacyRichCopy);
+      return;
+    } catch (e) {}
+  }
+  legacyRichCopy();
+}
+
+function copyWa() {
+  const done = () => toast('WhatsApp summary copied');
+  if (navigator.clipboard) navigator.clipboard.writeText(waSummary).then(done, fallback); else fallback();
+  function fallback() {
+    const ta = document.createElement('textarea'); ta.value = waSummary; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { toast('Copy failed'); }
+    ta.remove();
+  }
+}
+
+IDS.forEach(i => { $(i).addEventListener('input', calc); $(i).addEventListener('change', calc); });
+$('out').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.k; if (k) e.target.open ? open.add(k) : open.delete(k); }, true);
+load(); renderU(); calc();
+</script>
+</body>
+</html>
