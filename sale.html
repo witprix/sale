@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Flat Sale Settlement</title>
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--text:#161a22;--muted:#677084;--line:#e3e6ec;--acc:#1f6feb;--pos:#1a7f37;--neg:#cf222e;--warn:#9a6700;--in:#fff}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--line:#30363d;--acc:#58a6ff;--pos:#3fb950;--neg:#f85149;--warn:#d29922;--in:#0d1117}}
+:root{--bg:#f4f5f7;--card:#fff;--text:#161a22;--muted:#677084;--line:#e3e6ec;--acc:#1f6feb;--pos:#1a7f37;--pos-bg:#dafbe1;--neg:#cf222e;--neg-bg:#ffebe9;--warn:#9a6700;--in:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#8b949e;--line:#30363d;--acc:#58a6ff;--pos:#3fb950;--pos-bg:rgba(63,185,80,.15);--neg:#f85149;--neg-bg:rgba(248,81,73,.15);--warn:#d29922;--in:#0d1117}}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif;padding:12px 12px 84px;overflow-x:hidden}
 .wrap{max-width:640px;margin:0 auto}
@@ -19,7 +19,7 @@ h2{font-size:14px;margin-bottom:10px;display:flex;justify-content:space-between;
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 @media(max-width:480px){.grid3{grid-template-columns:1fr 1fr}}
 label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
-input,select{width:100%;min-height:38px;padding:7px 9px;font:inherit;color:var(--text);background:var(--in);border:1px solid var(--line);border-radius:7px}
+input,select{width:100%;min-width:0;min-height:38px;padding:7px 9px;font:inherit;color:var(--text);background:var(--in);border:1px solid var(--line);border-radius:7px}
 input:focus,select:focus{outline:2px solid var(--acc);outline-offset:-1px}
 .f{margin-bottom:8px}
 .cutoff{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:7px 9px;background:var(--bg);border-radius:7px;margin-bottom:8px;flex-wrap:wrap}
@@ -45,15 +45,26 @@ details[open] summary span::after{content:' ▾'}
 .d div span{color:var(--muted)}
 .d div.n{display:block;color:var(--muted);font-size:12px}
 .gmail-prev{margin-top:8px;overflow-x:auto;border-radius:7px}
-.u{display:grid;grid-template-columns:1fr 96px auto auto;gap:6px;align-items:center;margin-bottom:6px}
-.u label{display:flex;align-items:center;gap:4px;margin:0;white-space:nowrap;cursor:pointer}
-.u input[type=checkbox]{width:17px;height:17px;min-height:0}
+
+/* Cleared Month Toggles */
+.mpills{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.mpill{min-height:34px;padding:5px 4px;font-size:12px;font-weight:600;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--muted);text-align:center;white-space:nowrap}
+.mpill.on{background:var(--pos-bg);color:var(--pos);border-color:var(--pos)}
+
+/* Closing / Custom Bill Rows */
+.u{display:grid;grid-template-columns:1fr 84px 66px 32px;gap:5px;align-items:center;margin-bottom:6px}
+.st{min-height:38px;padding:6px 4px;font-size:12px;font-weight:700;border-radius:7px;border:1px solid var(--line);text-align:center;white-space:nowrap}
+.st.paid{background:var(--pos-bg);color:var(--pos);border-color:var(--pos)}
+.st.due{background:var(--neg-bg);color:var(--neg);border-color:var(--neg)}
+.addbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.addbar button{font-size:12px;padding:7px 6px;background:var(--bg)}
+
 .chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-top:8px;cursor:pointer}
 .chk input{width:16px;height:16px;min-height:0}
 button{font:inherit;font-weight:600;padding:8px 10px;border-radius:7px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
 button:active{transform:scale(.98)}
 button.p{background:var(--acc);border-color:var(--acc);color:#fff}
-button.rm{padding:7px 9px;color:var(--neg)}
+button.rm{min-height:38px;padding:6px 0;color:var(--neg);text-align:center}
 .btns{display:grid;grid-template-columns:1.25fr 1.15fr .8fr .7fr;gap:6px}
 @media(max-width:480px){.btns{grid-template-columns:1fr 1fr}}
 .note{font-size:12px;color:var(--muted);margin-top:6px}
@@ -103,20 +114,21 @@ button.rm{padding:7px 9px;color:var(--neg)}
       <select id="mPaid"><option value="0">Seller already paid</option><option value="1">Seller pays full bill at closing</option></select></div>
     <div><label for="tAmt" id="tLbl">Property tax paid, FY 2026–27 (₹)</label><input id="tAmt" inputmode="decimal" data-math value="5042"></div>
   </div>
-  <label>Electricity, gas &amp; other bills</label>
+
+  <label>Electricity &amp; Gas cleared months (tap to mark paid)</label>
+  <div class="mpills" id="mpills"></div>
+
+  <label>Closing / specific utility bills</label>
   <div id="utils"></div>
-  <button type="button" class="no-print" onclick="addU()">+ Add bill</button>
-  <p class="note">Tick “Unpaid” for bills cleared at closing. Maintenance and property tax split by days up to the registration date; the buyer refunds the remaining days.</p>
+  <div class="addbar no-print">
+    <button type="button" onclick="addPreset('Electricity (BESCOM — final)')">+ Final EB</button>
+    <button type="button" onclick="addPreset('Piped gas (final)')">+ Final Gas</button>
+    <button type="button" onclick="addCustom()">+ Other bill</button>
+  </div>
 
   <details class="ref">
-    <summary><span>Cleared baseline &amp; tax receipts</span><b>Verified</b></summary>
-    <div class="d">
-      <div><span>Maintenance Q4 (Oct–Dec 2026)</span><b>₹12,656.00 (Cleared)</b></div>
-      <div><span>Electricity &amp; Piped Gas (Nov 2026)</span><b>Cleared</b></div>
-      <div><span>Property Tax FY 2026–27 (17 Apr 2026)</span><b>₹5,042.00 (Paid)</b></div>
-      <div><span>Property Tax FY 2025–26 (15 Apr 2025)</span><b>₹5,042.00 (Paid)</b></div>
-      <div><span>Property Tax FY 2024–25 (20 Oct 2024)</span><b>₹5,307.56 (Paid)</b></div>
-    </div>
+    <summary><span>Cleared baseline &amp; tax receipts</span><b id="clearedBadge">5 items</b></summary>
+    <div class="d" id="clearedRef"></div>
   </details>
 </div>
 
@@ -150,12 +162,12 @@ button.rm{padding:7px 9px;color:var(--neg)}
 <script>
 const $ = id => document.getElementById(id);
 const DAY = 864e5, M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const KEY = 'flat_sale_settlement_v2';
+const KEY = 'flat_sale_settlement_v3';
 const IDS = ['name','reg','price','pct','gst','tds','mAmt','mS','mE','mPaid','tAmt'];
-let utils = [
-  {d:'Electricity (BESCOM — final bill)',a:'',u:false},
-  {d:'Piped gas (final meter bill)',a:'',u:false}
-];
+const MONTHS = ['Nov 2026', 'Dec 2026', 'Jan 2027', 'Feb 2027'];
+
+let clearedMonths = ['Nov 2026'];
+let utils = [];
 let waSummary = '';
 let gmailHtml = '';
 let gmailPlain = '';
@@ -197,8 +209,43 @@ function pick(id) {
   e.focus();
 }
 
+function formatMonthsLabel() {
+  const active = MONTHS.filter(m => clearedMonths.includes(m));
+  if (!active.length) return '';
+  if (active.length === 1) return active[0];
+  const idxs = active.map(m => MONTHS.indexOf(m));
+  const contiguous = idxs.every((v, i) => i === 0 || v === idxs[i - 1] + 1);
+  return contiguous ? `${active[0]} – ${active[active.length - 1]}` : active.join(', ');
+}
+
+function getClearedRecords(tAmt) {
+  const list = [
+    {label: 'Maintenance Q4 (Oct–Dec 2026)', val: '₹12,656.00 (Cleared)'}
+  ];
+  const mLabel = formatMonthsLabel();
+  if (mLabel) {
+    list.push({label: `Electricity (BESCOM) & Piped Gas (${mLabel})`, val: 'Cleared'});
+  }
+  utils.forEach(u => {
+    if (u.u) return;
+    const desc = (u.d || '').trim();
+    const v = r2(num(u.a));
+    if (!desc && v <= 0) return;
+    list.push({
+      label: desc || 'Utility bill',
+      val: v > 0 ? `${inr(v, 2)} (Cleared)` : 'Cleared'
+    });
+  });
+  list.push(
+    {label: 'Property Tax FY 2026–27 (Paid on 17 Apr 2026)', val: `${inr(tAmt, 2)} (Paid)`},
+    {label: 'Property Tax FY 2025–26 (Paid on 15 Apr 2025)', val: '₹5,042.00 (Paid)'},
+    {label: 'Property Tax FY 2024–25 (Paid on 20 Oct 2024)', val: '₹5,307.56 (Paid)'}
+  );
+  return list;
+}
+
 function buildGmailPayload(data) {
-  const {title, reg, price, pct, gstp, charge, gst, both, net, m, mAmt, mClose, t, tAmt, fyLabel, unpaidBills, refund, closing, cash, showTds, tdsAmt} = data;
+  const {title, reg, price, pct, gstp, charge, gst, both, net, m, mAmt, mClose, t, tAmt, fyLabel, unpaidBills, clearedRecords, refund, closing, cash, showTds, tdsAmt} = data;
 
   const font = 'font-family:Arial,Helvetica,sans-serif;';
   const thStyle = `${font}text-align:left;padding:8px 10px;background-color:#f6f8fa;color:#0969da;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;border-top:1px solid #d0d7de;border-bottom:1px solid #d0d7de;`;
@@ -214,7 +261,6 @@ function buildGmailPayload(data) {
 
   let bodyRows = '';
 
-  // Section 1: Sale & Resale Charges
   bodyRows += `<tr><th colspan="2" style="${thStyle}">1. Sale Price &amp; Resale Service Charges</th></tr>`;
   bodyRows += row('Cost of the apartment (Sale price)', inr(price, 2));
   bodyRows += row(`Resale service charges (${pct}%)`, `- ${inr(charge, 2)}`, '#cf222e');
@@ -222,7 +268,6 @@ function buildGmailPayload(data) {
   bodyRows += row('Total Brigade resale charges', `- ${inr(both, 2)}`, '#cf222e');
   bodyRows += row('Net sale proceeds (before dues adjustment)', inr(net, 2), '#1f2328', '#f6f8fa', true);
 
-  // Section 2: Pro-Rata Dues & Adjustments
   bodyRows += `<tr><th colspan="2" style="${thStyle}">2. Dues &amp; Pro-Rata Split (Cut-Off: ${fmt(reg)})</th></tr>`;
   if (m) {
     bodyRows += row(`Maintenance (${fmt(m.s)} – ${fmt(m.e)}, ${m.total} days) — Buyer refund`, `+ ${inr(m.buy, 2)}`, '#1a7f37');
@@ -244,7 +289,6 @@ function buildGmailPayload(data) {
     bodyRows += subRow('No pending dues or pro-rata adjustments', '₹0.00');
   }
 
-  // Section 3: Final Settlement
   bodyRows += `<tr><th colspan="2" style="${thStyle}">3. Final Settlement Summary</th></tr>`;
   bodyRows += row('Total pro-rata refunds due from buyer to seller', `+ ${inr(refund, 2)}`, '#1a7f37');
   bodyRows += row('Total unpaid bills cleared by seller at closing', `- ${inr(closing, 2)}`, '#cf222e');
@@ -254,13 +298,10 @@ function buildGmailPayload(data) {
   }
   bodyRows += row('Total amount buyer pays seller (Sale price + pro-rata refunds)', inr(r2(price + refund), 2), '#1f2328', '#f6f8fa', true);
 
-  // Section 4: Cleared Records
   bodyRows += `<tr><th colspan="2" style="${thStyle}">4. Cleared Baseline &amp; Tax Receipts</th></tr>`;
-  bodyRows += subRow('Maintenance Q4 (Oct–Dec 2026)', '₹12,656.00 (Cleared)');
-  bodyRows += subRow('Electricity (BESCOM) &amp; Piped Gas (Nov 2026)', 'Cleared');
-  bodyRows += subRow('Property Tax FY 2026–27 (Paid on 17 Apr 2026)', '₹5,042.00 (Paid)');
-  bodyRows += subRow('Property Tax FY 2025–26 (Paid on 15 Apr 2025)', '₹5,042.00 (Paid)');
-  bodyRows += subRow('Property Tax FY 2024–25 (Paid on 20 Oct 2024)', '₹5,307.56 (Paid)');
+  clearedRecords.forEach(rec => {
+    bodyRows += subRow(esc(rec.label), esc(rec.val));
+  });
 
   gmailHtml = `
     <div style="${font}color:#1f2328;max-width:640px;margin:0;padding:0;">
@@ -276,7 +317,6 @@ function buildGmailPayload(data) {
     </div>
   `.trim();
 
-  // Clean plain-text fallback (no raw markdown asterisks)
   const plain = [
     `${title} — Sale & Dues Settlement`,
     `Registration Date (Seller's Last Day): ${fmt(reg)} | Buyer Ownership From: ${fmt(reg + DAY)}`,
@@ -302,9 +342,7 @@ function buildGmailPayload(data) {
     `Total buyer pays seller (price + refunds): ${inr(r2(price + refund), 2)}`,
     ``,
     `4. CLEARED BASELINE & TAX RECEIPTS`,
-    `Maintenance Q4 (Oct–Dec 2026): ₹12,656.00 (Cleared)`,
-    `Electricity & Piped Gas (Nov 2026): Cleared`,
-    `Property Tax FY 2026–27 (17 Apr 2026): ₹5,042.00 | FY 2025–26 (15 Apr 2025): ₹5,042.00 | FY 2024–25 (20 Oct 2024): ₹5,307.56`
+    ...clearedRecords.map(rec => `${rec.label}: ${rec.val}`)
   ].filter(line => line !== null).join('\n');
 
   gmailPlain = plain;
@@ -317,6 +355,11 @@ function calc() {
   const title = $('name').value.trim() || 'Flat Sale Settlement';
   $('title').textContent = title;
   $('regPill').textContent = reg ? 'Reg: ' + fmt(reg) : 'Pick date';
+
+  const tAmt = r2(num($('tAmt').value));
+  const clearedRecords = getClearedRecords(tAmt);
+  $('clearedBadge').textContent = `${clearedRecords.length} items`;
+  $('clearedRef').innerHTML = clearedRecords.map(rec => `<div><span>${esc(rec.label)}</span><b>${esc(rec.val)}</b></div>`).join('');
 
   if (!reg) {
     $('cutoff').innerHTML = '<span>Select registration date to compute splits.</span>';
@@ -341,7 +384,6 @@ function calc() {
   const rd = new Date(reg), fy = rd.getUTCMonth() < 3 ? rd.getUTCFullYear() - 1 : rd.getUTCFullYear();
   const fyLabel = `FY ${fy}–${String(fy + 1).slice(2)}`;
   $('tLbl').textContent = `Property tax paid, ${fyLabel} (₹)`;
-  const tAmt = r2(num($('tAmt').value));
   const t = split(tAmt, Date.UTC(fy, 3, 1), Date.UTC(fy + 1, 2, 31), reg);
 
   const unpaidBills = [];
@@ -411,7 +453,6 @@ function calc() {
     return `<details class="${c}" data-k="${r.k}"${open.has(r.k) ? ' open' : ''}><summary>${head}</summary><div class="d">${d}</div></details>`;
   }).join('');
 
-  // WhatsApp Summary
   const sumLines = [
     `*${title} — Settlement*`,
     `Registration Date (Seller's Last Day): *${fmt(reg)}*`,
@@ -422,14 +463,12 @@ function calc() {
     `• Resale charges (${pct}% + ${gstp}% GST): - ${inr(both, 2)}`,
     `• Net sale proceeds: *${inr(net, 2)}*`,
     ``,
-    `*2. Cleared Records & Pro-Rata Splits*`,
-    `• Maintenance Q4 2026 (Oct–Dec): Cleared (₹12,656.00)`,
-    `• Property Tax ${fyLabel}: Paid ₹${tAmt.toLocaleString('en-IN',{minimumFractionDigits:2})} (Prior FYs 2024–26 cleared)`,
-    `• Electricity & Piped Gas (Nov 2026): Cleared`
+    `*2. Pro-Rata Splits & Closing Bills*`
   ];
   if (m) sumLines.push(`• Maintenance (${fmt(m.s)} – ${fmt(m.e)}): Seller ${m.sd}d (${inr(m.sell, 2)}) | Buyer ${m.bd}d refund: *${inr(m.buy, 2)}*`);
   if (t) sumLines.push(`• Property Tax ${fyLabel} (${fmt(t.s)} – ${fmt(t.e)}): Seller ${t.sd}d (${inr(t.sell, 2)}) | Buyer ${t.bd}d refund: *${inr(t.buy, 2)}*`);
   unpaidBills.forEach(b => sumLines.push(`• Closing Bill — ${b.name}: - ${inr(b.val, 2)}`));
+
   sumLines.push(
     ``,
     `*3. Final Totals*`,
@@ -439,23 +478,67 @@ function calc() {
   );
   if (showTds) sumLines.push(`• Bank credit after 1% TDS (${inr(tdsAmt)} Form 16B credit): ${inr(r2(cash - tdsAmt), 2)}`);
   sumLines.push(`• *Total buyer pays seller (price + refunds): ${inr(r2(price + refund), 2)}*`);
+
+  sumLines.push(``, `*4. Cleared Baseline & Tax Receipts*`);
+  clearedRecords.forEach(rec => sumLines.push(`• ${rec.label}: ${rec.val}`));
   waSummary = sumLines.join('\n');
 
-  buildGmailPayload({title, reg, price, pct, gstp, charge, gst, both, net, m, mAmt, mClose, t, tAmt, fyLabel, unpaidBills, refund, closing, cash, showTds, tdsAmt});
+  buildGmailPayload({title, reg, price, pct, gstp, charge, gst, both, net, m, mAmt, mClose, t, tAmt, fyLabel, unpaidBills, clearedRecords, refund, closing, cash, showTds, tdsAmt});
   save();
+}
+
+function renderMonths() {
+  $('mpills').innerHTML = MONTHS.map(m => {
+    const on = clearedMonths.includes(m);
+    return `<button type="button" class="mpill ${on ? 'on' : ''}" onclick="toggleMonth('${m}')">${on ? '✓ ' : ''}${m}</button>`;
+  }).join('');
+}
+
+function toggleMonth(m) {
+  const idx = clearedMonths.indexOf(m);
+  if (idx >= 0) clearedMonths.splice(idx, 1);
+  else clearedMonths.push(m);
+  renderMonths();
+  calc();
 }
 
 function renderU() {
   $('utils').innerHTML = utils.map((u, i) => `
     <div class="u">
-      <input placeholder="Bill description" value="${esc(u.d)}" oninput="utils[${i}].d=this.value;calc()">
-      <input placeholder="₹" inputmode="decimal" data-math value="${esc(u.a)}" oninput="utils[${i}].a=this.value;calc()" onblur="resolveInput(this,${i})">
-      <label><input type="checkbox" ${u.u ? 'checked' : ''} onchange="utils[${i}].u=this.checked;calc()">Unpaid</label>
+      <input id="ud_${i}" placeholder="Bill description" value="${esc(u.d)}" oninput="utils[${i}].d=this.value;calc()">
+      <input id="ua_${i}" placeholder="₹" inputmode="decimal" data-math value="${esc(u.a)}" oninput="utils[${i}].a=this.value;calc()" onblur="resolveInput(this,${i})">
+      <button type="button" class="st ${u.u ? 'due' : 'paid'}" onclick="togglePaid(${i})">${u.u ? 'Unpaid' : '✓ Paid'}</button>
       <button type="button" class="rm no-print" onclick="utils.splice(${i},1);renderU();calc()" aria-label="Remove">✕</button>
     </div>`).join('');
 }
 
-function addU() { utils.push({d: '', a: '', u: true}); renderU(); calc(); }
+function togglePaid(i) {
+  utils[i].u = !utils[i].u;
+  renderU();
+  calc();
+}
+
+function addPreset(label) {
+  const existing = utils.findIndex(u => u.d.trim().toLowerCase() === label.toLowerCase());
+  if (existing >= 0) {
+    const el = $('ua_' + existing);
+    if (el) el.focus();
+    return;
+  }
+  utils.push({d: label, a: '', u: true});
+  renderU();
+  calc();
+  const el = $('ua_' + (utils.length - 1));
+  if (el) el.focus();
+}
+
+function addCustom() {
+  utils.push({d: '', a: '', u: true});
+  renderU();
+  calc();
+  const el = $('ud_' + (utils.length - 1));
+  if (el) el.focus();
+}
 
 function resolveInput(el, uIdx) {
   if (!el.value.trim()) return;
@@ -465,7 +548,6 @@ function resolveInput(el, uIdx) {
   calc();
 }
 
-// Touch quick-math bar
 document.addEventListener('focusin', e => {
   if (e.target && e.target.hasAttribute('data-math')) {
     activeMath = e.target;
@@ -499,7 +581,7 @@ function evalActive() {
 function save() {
   try {
     const f = Object.fromEntries(IDS.map(i => [i, $(i).type === 'checkbox' ? $(i).checked : $(i).value]));
-    localStorage.setItem(KEY, JSON.stringify({f, utils}));
+    localStorage.setItem(KEY, JSON.stringify({f, clearedMonths, utils}));
   } catch (e) {}
 }
 function load() {
@@ -512,6 +594,7 @@ function load() {
         else $(i).value = s.f[i];
       }
     });
+    if (Array.isArray(s.clearedMonths)) clearedMonths = s.clearedMonths;
     if (Array.isArray(s.utils)) utils = s.utils;
   } catch (e) {}
 }
@@ -522,7 +605,6 @@ function resetAll() {
 }
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2200); }
 
-// Rich HTML table copy for Gmail (works on HTTPS and local file://)
 function copyGmail() {
   if (!gmailHtml) { toast('Select a registration date first'); return; }
   const done = () => toast('Copied table! Paste directly into Gmail');
@@ -570,7 +652,7 @@ function copyWa() {
 
 IDS.forEach(i => { $(i).addEventListener('input', calc); $(i).addEventListener('change', calc); });
 $('out').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.k; if (k) e.target.open ? open.add(k) : open.delete(k); }, true);
-load(); renderU(); calc();
+load(); renderMonths(); renderU(); calc();
 </script>
 </body>
 </html>
